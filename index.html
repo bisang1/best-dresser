@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="베스트 드레서 투표 - 결과 발표 기능">
+    <title>베스트 드레서 투표 🎉</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        button.reveal-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            font-size: 20px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        button.reveal-btn:hover {
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .participants-list {
+            margin-bottom: 20px;
+        }
+
+        .participant-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+        }
+
+        .participant-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .participant-item.selected {
+            background: #667eea;
+            color: white;
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+
+        .participant-name {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .status-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .status-box strong {
+            color: #667eea;
+            font-size: 24px;
+        }
+
+        .status-box .detail {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .waiting-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .waiting-box .emoji {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .waiting-box h2 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .waiting-box p {
+            color: #856404;
+        }
+
+        .results-container {
+            margin-top: 20px;
+        }
+
+        .result-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+            animation: slideInLeft 0.5s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .result-item.rank-1 {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            border: 3px solid #ffaa00;
+            animation: celebration 1s ease-out;
+        }
+
+        @keyframes celebration {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .result-item.rank-2 {
+            background: linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 100%);
+        }
+
+        .result-item.rank-3 {
+            background: linear-gradient(135deg, #cd7f32 0%, #e6a864 100%);
+        }
+
+        .rank-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .result-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .result-votes {
+            font-size: 16px;
+            color: #666;
+        }
+
+        .crown {
+            font-size: 30px;
+            margin-right: 10px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 화면 1: 입장 -->
+        <div id="entryScreen" class="screen active">
+            <h1>🎉 베스트 드레서 투표</h1>
+            <p class="subtitle">오늘 가장 멋진 사람을 뽑아보세요!</p>
+            
+            <div class="info-box">
+                💡 이름을 입력하고 입장하세요!
+            </div>
+
+            <div class="input-group">
+                <label for="nameInput">이름</label>
+                <input type="text" id="nameInput" placeholder="이름을 입력하세요" maxlength="20" autocomplete="off">
+            </div>
+
+            <button onclick="joinGame()">입장하기</button>
+        </div>
+
+        <!-- 화면 2: 투표 -->
+        <div id="voteScreen" class="screen">
+            <h1>🗳️ 투표하기</h1>
+            <p class="subtitle">가장 멋진 사람을 선택하세요!</p>
+
+            <div class="info-box">
+                💡 한 명만 선택할 수 있어요! (본인 투표 가능)
+            </div>
+
+            <div class="participants-list" id="participantsList">
+                <!-- 참가자 목록이 여기에 동적으로 추가됨 -->
+            </div>
+
+            <button id="submitVoteBtn" onclick="submitVote()" disabled>투표하기</button>
+        </div>
+
+        <!-- 화면 3: 투표 완료 대기 -->
+        <div id="waitingScreen" class="screen">
+            <h1>✅ 투표 완료!</h1>
+            <p class="subtitle">결과 발표를 기다려주세요</p>
+
+            <div class="waiting-box">
+                <div class="emoji">⏳</div>
+                <h2>투표가 완료되었습니다!</h2>
+                <p>결과 발표를 기다리고 있습니다...</p>
+            </div>
+
+            <!-- 현재 투표 현황 -->
+            <div class="status-box">
+                <div>전체 참가자 <strong id="totalParticipants">0</strong>명</div>
+                <div class="detail">투표 완료 <strong id="votedParticipants" style="color: #667eea;">0</strong>명</div>
+                <div class="progress-bar" style="margin-top: 15px;">
+                    <div class="progress-fill" id="voteProgressFill"></div>
+                </div>
+            </div>
+
+            <button class="reveal-btn" onclick="revealResults()">🎊 결과 발표하기</button>
+            
+            <div class="info-box" style="margin-top: 20px; background: #fff3cd; border-left-color: #ffc107;">
+                ⚡ 누구나 "결과 발표하기" 버튼을 누를 수 있어요!<br>
+                버튼을 누르면 모든 사람에게 결과가 공개됩니다.
+            </div>
+        </div>
+
+        <!-- 화면 4: 결과 -->
+        <div id="resultScreen" class="screen">
+            <h1>🏆 투표 결과</h1>
+            <p class="subtitle">베스트 드레서가 결정되었습니다!</p>
+
+            <div class="results-container" id="resultsContainer">
+                <!-- 결과가 여기에 동적으로 추가됨 -->
+            </div>
+
+            <button onclick="resetGame()" style="margin-top: 20px;">다시 시작하기</button>
+        </div>
+    </div>
+
+    <script>
+        let myName = '';
+        let selectedPerson = '';
+        let hasVoted = false;
+        let checkInterval = null;
+
+        // 게임 데이터 구조
+        function getGameData() {
+            const data = localStorage.getItem('bestDresserGame');
+            return data ? JSON.parse(data) : {
+                participants: [],
+                votes: {},
+                votedUsers: [],
+                resultsRevealed: false
+            };
+        }
+
+        function saveGameData(data) {
+            localStorage.setItem('bestDresserGame', JSON.stringify(data));
+        }
+
+        // 이름 입력 및 입장
+        function joinGame() {
+            const nameInput = document.getElementById('nameInput');
+            const name = nameInput.value.trim();
+
+            if (!name) {
+                alert('이름을 입력해주세요!');
+                return;
+            }
+
+            const gameData = getGameData();
+
+            if (gameData.participants.includes(name)) {
+                alert('이미 입장한 이름입니다!\n다른 이름을 사용해주세요.');
+                return;
+            }
+
+            myName = name;
+            gameData.participants.push(name);
+            saveGameData(gameData);
+
+            // 투표 화면으로 이동
+            showVoteScreen();
+        }
+
+        // 투표 화면 표시
+        function showVoteScreen() {
+            document.getElementById('entryScreen').classList.remove('active');
+            document.getElementById('voteScreen').classList.add('active');
+
+            const gameData = getGameData();
+            const list = document.getElementById('participantsList');
+            list.innerHTML = '';
+
+            gameData.participants.forEach(participant => {
+                const item = document.createElement('div');
+                item.className = 'participant-item';
+                item.innerHTML = `
+                    <span class="participant-name">${participant}</span>
+                `;
+                item.onclick = () => selectParticipant(participant, item);
+                list.appendChild(item);
+            });
+        }
+
+        // 참가자 선택
+        function selectParticipant(name, element) {
+            if (hasVoted) return;
+
+            selectedPerson = name;
+            
+            document.querySelectorAll('.participant-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+
+            element.classList.add('selected');
+            document.getElementById('submitVoteBtn').disabled = false;
+        }
+
+        // 투표 제출
+        function submitVote() {
+            if (!selectedPerson) {
+                alert('투표할 사람을 선택해주세요!');
+                return;
+            }
+
+            const gameData = getGameData();
+
+            if (gameData.votedUsers.includes(myName)) {
+                alert('이미 투표하셨습니다!');
+                return;
+            }
+
+            // 투표 저장
+            if (!gameData.votes[selectedPerson]) {
+                gameData.votes[selectedPerson] = 0;
+            }
+            gameData.votes[selectedPerson]++;
+            gameData.votedUsers.push(myName);
+            
+            saveGameData(gameData);
+            hasVoted = true;
+
+            // 대기 화면으로 이동
+            showWaitingScreen();
+        }
+
+        // 대기 화면 표시
+        function showWaitingScreen() {
+            document.getElementById('voteScreen').classList.remove('active');
+            document.getElementById('waitingScreen').classList.add('active');
+
+            updateWaitingScreen();
+
+            // 실시간으로 결과 발표 여부 체크 (2초마다)
+            checkInterval = setInterval(() => {
+                const gameData = getGameData();
+                
+                // 결과가 발표되었는지 체크
+                if (gameData.resultsRevealed) {
+                    clearInterval(checkInterval);
+                    showResultScreen();
+                } else {
+                    updateWaitingScreen();
+                }
+            }, 2000);
+        }
+
+        // 대기 화면 업데이트
+        function updateWaitingScreen() {
+            const gameData = getGameData();
+            const total = gameData.participants.length;
+            const voted = gameData.votedUsers.length;
+            const progress = (voted / total) * 100;
+
+            document.getElementById('totalParticipants').textContent = total;
+            document.getElementById('votedParticipants').textContent = voted;
+            document.getElementById('voteProgressFill').style.width = progress + '%';
+        }
+
+        // 결과 발표 (누구나 누를 수 있음!)
+        function revealResults() {
+            const gameData = getGameData();
+            gameData.resultsRevealed = true;
+            saveGameData(gameData);
+
+            clearInterval(checkInterval);
+            showResultScreen();
+        }
+
+        // 결과 화면 표시
+        function showResultScreen() {
+            document.getElementById('entryScreen').classList.remove('active');
+            document.getElementById('voteScreen').classList.remove('active');
+            document.getElementById('waitingScreen').classList.remove('active');
+            document.getElementById('resultScreen').classList.add('active');
+
+            displayResults();
+        }
+
+        // 결과 표시
+        function displayResults() {
+            const gameData = getGameData();
+            const resultsContainer = document.getElementById('resultsContainer');
+
+            const results = Object.entries(gameData.votes)
+                .map(([name, votes]) => ({ name, votes }))
+                .sort((a, b) => b.votes - a.votes);
+
+            resultsContainer.innerHTML = '';
+
+            if (results.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #666;">
+                        아직 투표 결과가 없습니다.
+                    </div>
+                `;
+                return;
+            }
+
+            results.forEach((result, index) => {
+                const item = document.createElement('div');
+                item.className = `result-item rank-${index + 1}`;
+                item.style.animationDelay = `${index * 0.15}s`;
+                
+                const crown = index === 0 ? '<span class="crown">👑</span>' : '';
+                const medal = index === 1 ? '🥈 ' : index === 2 ? '🥉 ' : '';
+                
+                item.innerHTML = `
+                    ${index < 3 ? `<div class="rank-badge">${index + 1}</div>` : ''}
+                    <div class="result-name">${crown}${medal}${result.name}</div>
+                    <div class="result-votes">🗳️ ${result.votes}표</div>
+                `;
+                
+                resultsContainer.appendChild(item);
+            });
+
+            // 축하 효과
+            if (results.length > 0) {
+                setTimeout(() => {
+                    alert(`🎉 축하합니다!\n\n베스트 드레서: ${results[0].name}\n득표수: ${results[0].votes}표`);
+                }, 500);
+            }
+        }
+
+        // 게임 리셋
+        function resetGame() {
+            if (confirm('정말 게임을 초기화하시겠습니까?\n\n모든 투표 데이터가 삭제됩니다.')) {
+                localStorage.removeItem('bestDresserGame');
+                sessionStorage.removeItem('myName');
+                location.reload();
+            }
+        }
+
+        // 페이지 로드 시 상태 체크
+        window.addEventListener('load', function() {
+            const gameData = getGameData();
+            const savedName = sessionStorage.getItem('myName');
+            
+            if (savedName && gameData.participants.includes(savedName)) {
+                myName = savedName;
+                
+                // 결과가 이미 발표되었으면
+                if (gameData.resultsRevealed) {
+                    showResultScreen();
+                }
+                // 이미 투표했으면 대기 화면
+                else if (gameData.votedUsers.includes(myName)) {
+                    hasVoted = true;
+                    showWaitingScreen();
+                }
+                // 아직 투표 안 했으면 투표 화면
+                else {
+                    showVoteScreen();
+                }
+            }
+        });
+
+        // 이름 저장
+        window.addEventListener('beforeunload', function() {
+            if (myName) {
+                sessionStorage.setItem('myName', myName);
+            }
+        });
+
+        // Enter 키로 입장
+        document.getElementById('nameInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                joinGame();
+            }
+        });
+    </script>
+</body>
+</html>
